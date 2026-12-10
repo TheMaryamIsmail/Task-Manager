@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow CI/CD — Smart Task Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/media/icon-pipeline.svg" />
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #eff6ff 50%, #f5f3ff 100%);
+      --glass-bg: rgba(255, 255, 255, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.9);
+      --shadow-soft: 0 12px 32px rgba(37, 99, 235, 0.08);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent-blue: #2563eb;
+      --accent-purple: #7c3aed;
+      --accent-gradient: linear-gradient(135deg, #2563eb, #7c3aed);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--text-primary);
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* Glassmorphism Header */
+    .hero-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 1.75rem 2rem;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .hero-logo {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 6px 14px rgba(99, 102, 241, 0.22));
+    }
+
+    .hero-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.25rem;
+    }
+
+    .hero-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .ci-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-blue);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.06);
+      white-space: nowrap;
+    }
+
+    .ci-badge img {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Stats Row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 1.15rem 1.4rem;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 0.2rem;
+    }
+
+    .stat-icon {
+      width: 34px;
+      height: 34px;
+    }
+
+    /* Form Card */
+    .panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 22px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 1.5rem;
+    }
+
+    .task-form {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .task-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 0.8rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .task-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .priority-select {
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.32);
+    }
+
+    /* Filter Tabs */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    /* Task List */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .task-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 0.95rem 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .task-item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      cursor: pointer;
+    }
+
+    .status-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .task-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .task-item.completed .task-title {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .badge {
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-high { background: #fee2e2; color: #b91c1c; }
+    .badge-medium { background: #e0e7ff; color: #4338ca; }
+    .badge-low { background: #dcfce7; color: #15803d; }
+
+    .delete-btn {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 0.4rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .delete-btn:hover {
+      background: #fee2e2;
+    }
+
+    .delete-btn img {
+      width: 18px;
+      height: 18px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-state img {
+      width: 160px;
+      margin-bottom: 0.75rem;
+    }
+
+    @media (max-width: 640px) {
+      .hero-card { flex-direction: column; align-items: flex-start; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Hero Header -->
+    <header class="hero-card">
+      <div class="hero-left">
+        <img src="/media/hero-banner.svg" alt="TaskFlow Logo" class="hero-logo" />
+        <div>
+          <h1 class="hero-title">The TaskFlow CI/CD Studio</h1>
+          <!-- <p class="hero-subtitle">FastAPI + Jinja2 Full-Stack App with Automated GitHub Actions Testing</p> -->
+        </div>
+      </div>
+      <div class="ci-badge">
+        <img src="/media/icon-pipeline.svg" alt="Pipeline Icon" />
+        <!-- <span>CI/CD Pipeline Ready</span> -->
+      </div>
+    </header>
+
+    <!-- Live Counters -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Tasks</div>
+          <div class="stat-value" id="stat-total">{{ stats.total }}</div>
+        </div>
+        <img src="/media/icon-pipeline.svg" alt="Total" class="stat-icon" />
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Completed</div>
+          <div class="stat-value" id="stat-completed" style="color: #059669;">{{ stats.completed }}</div>
+        </div>
+        <img src="/media/icon-check.svg" alt="Completed" class="stat-icon" />
+      </div>
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Pending</div>
+          <div class="stat-value" id="stat-pending" style="color: #2563eb;">{{ stats.pending }}</div>
+        </div>
+        <img src="/media/icon-pending.svg" alt="Pending" class="stat-icon" />
+      </div>
+    </section>
+
+    <!-- Add Task Panel -->
+    <section class="panel">
+      <form id="create-task-form" class="task-form">
+        <input
+          type="text"
+          id="task-title"
+          class="task-input"
+          placeholder="Enter a new engineering task (min 3 chars)..."
+          minlength="3"
+          maxlength="100"
+          required
+        />
+        <select id="task-priority" class="priority-select">
+          <option value="high">Very High Priority</option>
+          <option value="medium" selected>Medium Priority</option>
+          <option value="low">Low Priority</option>
+        </select>
+        <button type="submit" class="btn-primary">+ Add Task</button>
+      </form>
+    </section>
+
+    <!-- Task List Panel -->
+    <section class="panel">
+      <div class="toolbar">
+        <h2 style="font-size: 1.1rem; font-weight: 700;">Active Sprint Backlog</h2>
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="pending">Pending</button>
+          <button class="filter-btn" data-filter="completed">Completed</button>
+        </div>
+      </div>
+
+      <div id="task-list" class="task-list">
+        {% for task in tasks %}
+        <div class="task-item {% if task.completed %}completed{% endif %}" data-id="{{ task.id }}" data-completed="{{ 'true' if task.completed else 'false' }}">
+          <div class="task-left" onclick="toggleTask({{ task.id }})">
+            <img
+              src="{{ '/media/icon-check.svg' if task.completed else '/media/icon-pending.svg' }}"
+              alt="Status"
+              class="status-icon"
+            />
+            <span class="task-title">{{ task.title }}</span>
+          </div>
+          <div class="task-actions">
+            <span class="badge badge-{{ task.priority }}">{{ task.priority }}</span>
+            <button class="delete-btn" title="Delete Task" onclick="deleteTask({{ task.id }})">
+              <img src="/media/icon-trash.svg" alt="Delete" />
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div id="empty-state" class="empty-state" style="{% if tasks|length > 0 %}display: none;{% endif %}">
+        <img src="/media/empty-tasks.svg" alt="No tasks" />
+        <p>No tasks match this view. Add a new task above!</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let currentFilter = "all";
+
+    async function refreshTasks() {
+      const res = await fetch("/tasks");
+      const tasks = await res.json();
+
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed).length;
+      const pending = total - completed;
+
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-completed").textContent = completed;
+      document.getElementById("stat-pending").textContent = pending;
+
+      const filtered = tasks.filter(t => {
+        if (currentFilter === "completed") return t.completed;
+        if (currentFilter === "pending") return !t.completed;
+        return true;
+      });
+
+      const listEl = document.getElementById("task-list");
+      const emptyEl = document.getElementById("empty-state");
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = "";
+        emptyEl.style.display = "block";
+        return;
+      }
+
+      emptyEl.style.display = "none";
+      listEl.innerHTML = filtered.map(task => `
+        <div class="task-item ${task.completed ? "completed" : ""}">
+          <div class="task-left" onclick="toggleTask(${task.id})">
+            <img
+              src="${task.completed ? "/media/icon-check.svg" : "/media/icon-pending.svg"}"
+              alt="Status"
+              class="status-icon"
+            />
+            <span class="task-title">${escapeHtml(task.title)}</span>
+          </div>
+          <div class="task-actions">
+            <span class="badge badge-${task.priority}">${task.priority}</span>
+            <button class="delete-btn" title="Delete Task" onclick="deleteTask(${task.id})">
+              <img src="/media/icon-trash.svg" alt="Delete" />
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    document.getElementById("create-task-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById("task-title");
+      const priorityInput = document.getElementById("task-priority");
+
+      const res = await fetch("/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: titleInput.value.trim(),
+          priority: priorityInput.value
+        })
+      });
+
+      if (res.ok) {
+        titleInput.value = "";
+        await refreshTasks();
+      } else {
+        alert("Please enter a valid task title (at least 3 characters).");
+      }
+    });
+
+    async function toggleTask(id) {
+      await fetch(`/tasks/${id}/complete`, { method: "PATCH" });
+      await refreshTasks();
+    }
+
+    async function deleteTask(id) {
+      await fetch(`/tasks/${id}`, { method: "DELETE" });
+      await refreshTasks();
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        refreshTasks();
+      });
+    });
+  </script>
+</body>
+</html>

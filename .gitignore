@@ -1,0 +1,12 @@
+.vercel
+.env*
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local virtual environment
+.taskmanageer/
